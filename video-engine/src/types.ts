@@ -7,9 +7,11 @@ export type Scene = {
   layout?: 'hook' | 'explain' | 'cta';
   title?: {k?: string; i?: string; b?: string};   // kicker / italic / bold accent word
   label?: string;                                    // strip under the media panel
+  emph?: string[];                                   // key words: avatar punch-in + caption pop
 };
 export type Avatar = {
   src?: string;                        // public/ path of the HeyGen clip; empty = placeholder
+  backdrop?: string;                   // public/ path of the image/video inside the avatar card
   shape: 'circle' | 'square';
   position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
   size: number;                        // px on a 1080-wide frame

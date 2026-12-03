@@ -104,7 +104,7 @@ for (const [i, s] of spec.scenes.entries()) {
   }
   const layout = s.layout || (i === 0 ? 'hook' : i === spec.scenes.length - 1 ? 'cta' : (image ? 'explain' : 'hook'));
   scenes.push({start: Math.max(0, start), end: 0, image, headline: s.headline, sub: s.sub, motion: s.motion,
-    layout, title: s.title, label: s.label});
+    layout, title: s.title, label: s.label, emph: s.emph});
 }
 scenes.forEach((s, i) => (s.end = scenes[i + 1]?.start ?? seconds));
 
@@ -113,6 +113,7 @@ const props = {
   durationInFrames: Math.ceil((seconds + (spec.tail ?? 0.6)) * fps),
   audio: `${runRel}/voice.mp3`,
   avatar: {
+    backdrop: spec.avatar?.backdrop ? (fs.copyFileSync(path.resolve(videoDir, spec.avatar.backdrop), path.join(runDir, 'backdrop' + path.extname(spec.avatar.backdrop))), `${runRel}/backdrop${path.extname(spec.avatar.backdrop)}`) : undefined,
     src: avatarSrc, shape: spec.avatar?.shape ?? 'circle', position: spec.avatar?.position ?? 'bottom-left',
     size: spec.avatar?.size ?? 380, zoom: spec.avatar?.zoom, focusY: spec.avatar?.focusY,
   },
