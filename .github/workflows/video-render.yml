@@ -1,0 +1,66 @@
+name: Video render
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Video folder under videos/ (e.g. 2026-12-08_who-pays)"
+        required: true
+      mode:
+        description: "test = no API calls (placeholder avatar, silent); full = ElevenLabs + HeyGen"
+        type: choice
+        options: [test, full]
+        default: test
+      force:
+        description: "Ignore cache and pay again for voice/avatar"
+        type: boolean
+        default: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            video-engine
+            videos/${{ inputs.video }}
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video-engine/package-lock.json
+
+      - name: Install ffmpeg and dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          cd video-engine && npm ci && npx remotion browser ensure
+
+      # keeps the paid voice + avatar between runs, so re-rendering visuals costs nothing
+      - uses: actions/cache@v4
+        with:
+          path: videos/${{ inputs.video }}/cache
+          key: media-${{ inputs.video }}-${{ hashFiles(format('videos/{0}/video.json', inputs.video)) }}
+          restore-keys: media-${{ inputs.video }}-
+
+      - name: Build video
+        working-directory: video-engine
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          HEYGEN_API_KEY: ${{ secrets.HEYGEN_API_KEY }}
+          HEYGEN_AVATAR_ID: ${{ secrets.HEYGEN_AVATAR_ID }}
+        run: |
+          ARGS=""
+          [ "${{ inputs.mode }}" = "test" ] && ARGS="$ARGS --test"
+          [ "${{ inputs.force }}" = "true" ] && ARGS="$ARGS --force"
+          node scripts/make.mjs "../videos/${{ inputs.video }}" $ARGS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.video }}
+          path: videos/${{ inputs.video }}/out/
+          retention-days: 30
