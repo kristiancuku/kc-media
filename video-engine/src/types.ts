@@ -4,6 +4,9 @@ export type Scene = {
   image?: string;                      // file under public/ (copied by make.mjs)
   headline?: string; sub?: string;
   motion?: 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'none';
+  layout?: 'hook' | 'explain' | 'cta';
+  title?: {k?: string; i?: string; b?: string};   // kicker / italic / bold accent word
+  label?: string;                                    // strip under the media panel
 };
 export type Avatar = {
   src?: string;                        // public/ path of the HeyGen clip; empty = placeholder
@@ -22,4 +25,6 @@ export type Props = {
   captions: boolean;
   brand: {accent: string; dark: string; light: string; handle?: string};
   test?: boolean;
+  template?: 'studio' | 'classic';
+  background?: string;               // 'studio' (default) or a public/ image or video path
 };
