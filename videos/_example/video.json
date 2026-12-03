@@ -34,7 +34,7 @@
    "layout": "explain",
    "tone": "curious, leaning in",
    "say": "Who pays who, and when? The contract answers it, not the brochure.",
-   "image": "assets/who_pays.jpg",
+   "image": "assets/A05_contract_vs_brochure.jpg",
    "label": "Who pays who, and when?",
    "motion": "zoom-in",
    "emph": [
@@ -45,7 +45,7 @@
    "layout": "explain",
    "tone": "calm, serious",
    "say": "Read the payment clauses first. That is where the real deal is.",
-   "image": "assets/contracts.jpg",
+   "image": "assets/A02_clause_circled_blue.jpg",
    "label": "Read the payment clauses first",
    "motion": "pan-right",
    "emph": [
