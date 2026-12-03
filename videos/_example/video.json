@@ -13,7 +13,8 @@
  },
  "avatar": {
   "avatar_id": "ENV:HEYGEN_AVATAR_ID",
-  "focusY": 20
+  "focusY": 20,
+  "backdrop": "assets/F01_studio_office_lamp.jpg"
  },
  "brand": {
   "accent": "#008BF6"
