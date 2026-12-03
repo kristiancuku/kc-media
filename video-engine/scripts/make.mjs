@@ -14,6 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {tts} from './lib/elevenlabs.mjs';
 import {makeAvatarClip} from './lib/heygen.mjs';
 import {audioSeconds, estimateWords, countWords} from './lib/timing.mjs';
+import {checkLanes} from './lib/lanes.mjs';
 
 const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -36,9 +37,10 @@ const outDir = path.join(videoDir, 'out');
 for (const d of [runDir, cacheDir, outDir]) fs.mkdirSync(d, {recursive: true});
 
 // ---------- 1. voice ----------
-const script = spec.scenes.map((s) => s.say.trim()).join(' ');
+const script = spec.scenes.map((s) => s.say.trim()).join(' ');            // clean text (captions)
+const spoken = spec.scenes.map((s) => (s.tone ? `[${s.tone}] ` : '') + s.say.trim()).join(' '); // with audio tags
 const voiceId = env(spec.voice?.voice_id);
-const voiceKey = crypto.createHash('sha1').update(JSON.stringify([script, voiceId, spec.voice?.model])).digest('hex').slice(0, 12);
+const voiceKey = crypto.createHash('sha1').update(JSON.stringify([spoken, voiceId, spec.voice?.model, 'tts-v2'])).digest('hex').slice(0, 12);
 const meta = fs.existsSync(path.join(cacheDir, 'meta.json')) ? JSON.parse(fs.readFileSync(path.join(cacheDir, 'meta.json'))) : {};
 const voiceMp3 = path.join(cacheDir, 'voice.mp3');
 let words; let voiceMode;
@@ -56,8 +58,9 @@ if (opt('--voice')) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
   if (!apiKey || !voiceId) throw new Error('Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID (or run with --test / --voice file.mp3)');
   log('ElevenLabs: generating voice…');
-  words = await tts({text: script, voiceId, modelId: spec.voice?.model, apiKey, outMp3: voiceMp3});
-  meta.voiceKey = voiceKey; delete meta.avatarKey; voiceMode = 'ElevenLabs';
+  const res = await tts({text: spoken, voiceId, modelId: spec.voice?.model, apiKey, outMp3: voiceMp3, log});
+  words = res.words;
+  meta.voiceKey = voiceKey; meta.voiceModel = res.model; delete meta.avatarKey; voiceMode = `ElevenLabs ${res.model}`;
 }
 fs.writeFileSync(path.join(cacheDir, 'words.json'), JSON.stringify(words));
 const seconds = audioSeconds(voiceMp3);
@@ -99,7 +102,9 @@ for (const [i, s] of spec.scenes.entries()) {
     else fs.copyFileSync(path.resolve(videoDir, s.image), dest);
     image = `${runRel}/scene${i + 1}${ext}`;
   }
-  scenes.push({start: Math.max(0, start), end: 0, image, headline: s.headline, sub: s.sub, motion: s.motion});
+  const layout = s.layout || (i === 0 ? 'hook' : i === spec.scenes.length - 1 ? 'cta' : (image ? 'explain' : 'hook'));
+  scenes.push({start: Math.max(0, start), end: 0, image, headline: s.headline, sub: s.sub, motion: s.motion,
+    layout, title: s.title, label: s.label});
 }
 scenes.forEach((s, i) => (s.end = scenes[i + 1]?.start ?? seconds));
 
@@ -114,7 +119,10 @@ const props = {
   scenes, words, captions: spec.captions !== false,
   brand: {accent: '#008BF6', dark: '#0d1822', light: '#f7faff', ...(spec.brand || {})},
   test: test || !avatarSrc,
+  template: spec.template || 'studio',
+  background: spec.background || 'studio',
 };
+checkLanes(props);
 const propsFile = path.join(runDir, 'props.json');
 fs.writeFileSync(propsFile, JSON.stringify(props, null, 1));
 log('props:', path.relative(process.cwd(), propsFile));

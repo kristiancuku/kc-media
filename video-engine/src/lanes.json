@@ -1,0 +1,16 @@
+{
+  "frame": {"w": 1080, "h": 1920},
+  "safe": {"x0": 65, "x1": 960, "y0": 285, "y1": 1250},
+  "layouts": {
+    "hook":    {"title":   {"x": 80, "y": 300, "w": 820, "h": 300},
+                "caption": {"x": 80, "y": 640, "w": 820, "h": 96},
+                "avatar":  {"x": 0,  "y": 760, "w": 1080, "h": 1160, "faceY": 230, "headR": 150, "panel": false}},
+    "explain": {"media":   {"x": 80, "y": 300, "w": 820, "h": 380},
+                "caption": {"x": 80, "y": 710, "w": 820, "h": 96},
+                "avatar":  {"x": 0,  "y": 840, "w": 1080, "h": 1080, "faceY": 200, "headR": 120, "panel": true}},
+    "cta":     {"title":   {"x": 80, "y": 300, "w": 820, "h": 300},
+                "caption": {"x": 80, "y": 640, "w": 820, "h": 96},
+                "avatar":  {"x": 0,  "y": 760, "w": 1080, "h": 1160, "faceY": 230, "headR": 150, "panel": false}}
+  },
+  "captionMaxChars": 24
+}

@@ -4,6 +4,7 @@ import {
   interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import type {Avatar, Props, Scene, Word} from './types';
+import {Studio} from './Studio';
 
 /* ---------- fonts (Outfit for headlines, Inter for captions) ---------- */
 const useFonts = () => {
@@ -146,6 +147,11 @@ const AvatarPip: React.FC<{avatar: Avatar; brand: Props['brand']; test?: boolean
 /* ---------- composition ---------- */
 export const KcVideo: React.FC<Props> = (p) => {
   useFonts();
+  if (p.template !== 'classic') return <Studio {...p} />;
+  return <Classic {...p} />;
+};
+
+const Classic: React.FC<Props> = (p) => {
   const {fps, durationInFrames} = useVideoConfig();
   return (
     <AbsoluteFill style={{background: p.brand.dark}}>

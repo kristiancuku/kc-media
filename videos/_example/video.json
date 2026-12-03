@@ -1,14 +1,24 @@
 {
   "id": "_example",
+  "template": "studio",
+  "background": "studio",
   "format": {"width": 1080, "height": 1920, "fps": 30},
-  "voice": {"voice_id": "ENV:ELEVENLABS_VOICE_ID", "model": "eleven_multilingual_v2"},
-  "avatar": {"avatar_id": "ENV:HEYGEN_AVATAR_ID", "shape": "circle", "position": "bottom-left", "size": 380, "zoom": 1.0, "focusY": 30},
-  "brand": {"accent": "#008BF6", "handle": "@kristiancuku"},
+  "voice": {"voice_id": "ENV:ELEVENLABS_VOICE_ID", "model": "eleven_v4"},
+  "avatar": {"avatar_id": "ENV:HEYGEN_AVATAR_ID", "focusY": 20},
+  "brand": {"accent": "#008BF6"},
   "captions": true,
   "scenes": [
-    {"say": "Before you sign anything in Dubai, ask one simple question.", "headline": "One question before you sign", "motion": "zoom-in"},
-    {"say": "Who pays who, and when? The contract answers it, not the brochure.", "image": "assets/who_pays.jpg", "headline": "Who pays who?", "sub": "The contract answers it, not the brochure.", "motion": "zoom-in"},
-    {"say": "Read the payment clauses first. That is where the real deal is.", "image": "assets/contracts.jpg", "headline": "Read the payment clauses first", "motion": "pan-right"},
-    {"say": "Send me your contract and I will show you what to check.", "headline": "Send me your contract", "sub": "Link in bio", "motion": "zoom-out"}
+    {"layout": "hook", "tone": "warm, confident, a hint of a smile",
+     "say": "Before you sign anything in Dubai, ask one simple question.",
+     "title": {"k": "One question", "i": "before you", "b": "SIGN"}},
+    {"layout": "explain", "tone": "curious, leaning in",
+     "say": "Who pays who, and when? The contract answers it, not the brochure.",
+     "image": "assets/who_pays.jpg", "label": "Who pays who, and when?", "motion": "zoom-in"},
+    {"layout": "explain", "tone": "calm, serious",
+     "say": "Read the payment clauses first. That is where the real deal is.",
+     "image": "assets/contracts.jpg", "label": "Read the payment clauses first", "motion": "pan-right"},
+    {"layout": "cta", "tone": "warm, inviting",
+     "say": "Send me your contract and I will show you what to check.",
+     "title": {"k": "Before you pay", "i": "send me", "b": "YOUR CONTRACT"}}
   ]
 }
